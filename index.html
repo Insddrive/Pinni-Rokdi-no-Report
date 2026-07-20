@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rokdi pinni Parshad (New)</title>
+    <title>Rokdi pinni Parshad</title>
     <style>
         body {
             font-family: system-ui, -apple-system, sans-serif;
@@ -280,21 +280,22 @@
         <div class="divider"></div>
 
         <div class="detail-row">
-            <label style="font-size: 18px; font-weight: bold; margin-bottom: 10px; display: block;">ਵੇਰਵਾ ਸਿਰੋਪਾਓ -</label>
+            <label style="font-size: 18px; font-weight: bold; margin-bottom: 10px; display: block;">ਵੇਰਵਾ ਸਿਰੋਪਾਓ (ਗਿਣਤੀ ਭਰੋ) -</label>
             <div class="parallel-inputs">
-                <input type="number" id="sir1" oninput="calculate()" placeholder="1">
-                <input type="number" id="sir2" oninput="calculate()" placeholder="2">
-                <input type="number" id="sir3" oninput="calculate()" placeholder="3">
-                <input type="number" id="sir4" oninput="calculate()" placeholder="4">
-                <input type="number" id="sir5" oninput="calculate()" placeholder="5">
+                <input type="number" id="sir1" oninput="calculate()" placeholder="ਗਿਣਤੀ">
+                <input type="number" id="sir2" oninput="calculate()" placeholder="ਗਿਣਤੀ">
+                <input type="number" id="sir3" oninput="calculate()" placeholder="ਗਿਣਤੀ">
+                <input type="number" id="sir4" oninput="calculate()" placeholder="ਗਿਣਤੀ">
+                <input type="number" id="sir5" oninput="calculate()" placeholder="ਗਿਣਤੀ">
             </div>
             
-            <div id="sirError" class="error-msg">⚠️ ਭਰੀ ਗਈ ਰਕਮ 151 ਨਾਲ ਪੂਰੀ ਨਹੀਂ ਵੰਡੀ ਜਾ ਰਹੀ!</div>
             <div class="fraction-container">
                 <div class="fraction">
+                    <!-- ਇੱਥੇ ਆਪਣੇ ਆਪ ਬਣੀ ਕੁੱਲ ਰਕਮ ਆਵੇਗੀ -->
                     <span class="numerator" id="sirNum">0</span>
                     <span class="denominator">151</span>
                 </div>
+                <!-- ਇੱਥੇ ਭਰੀ ਗਈ ਕੁੱਲ ਗਿਣਤੀ ਆਵੇਗੀ -->
                 <div class="equals-result">= &nbsp; <span id="sirResultAns">0</span></div>
             </div>
         </div>
@@ -392,32 +393,25 @@
 
             document.getElementById('grandTotal').innerText = sum2.toLocaleString('en-IN');
 
-            let sirTotal = 0;
-            let hasSirError = false;
+            // ਸਿਰੋਪਾਓ ਦੀ ਗਿਣਤੀ ਅਤੇ ਰਕਮ ਦੀ ਕੈਲਕੁਲੇਸ਼ਨ
+            let sirCountTotal = 0;
 
             for(let i=1; i<=5; i++) {
                 let sirValStr = document.getElementById('sir'+i).value;
                 localStorage.setItem('v2_sir'+i, sirValStr);
                 
-                let sirVal = Number(sirValStr) || 0;
-                sirTotal += sirVal;
-                
-                if (sirVal > 0 && sirVal % 151 !== 0) {
-                    hasSirError = true;
-                }
+                let sirCount = Number(sirValStr) || 0;
+                sirCountTotal += sirCount;
             }
 
-            if (hasSirError) {
-                document.getElementById('sirError').style.display = 'block';
-            } else {
-                document.getElementById('sirError').style.display = 'none';
-            }
+            // ਕੁੱਲ ਗਿਣਤੀ ਨੂੰ 151 ਨਾਲ ਗੁਣਾ ਕਰਕੇ ਕੁੱਲ ਰਕਮ ਕੱਢਣਾ
+            let sirTotalAmount = sirCountTotal * 151;
 
-            let sirDiv = Math.floor(sirTotal / 151);
-            document.getElementById('sirNum').innerText = sirTotal;
-            document.getElementById('sirResultAns').innerText = sirDiv;
+            document.getElementById('sirNum').innerText = sirTotalAmount;
+            document.getElementById('sirResultAns').innerText = sirCountTotal;
 
-            let pkt = sum2 - sirTotal;
+            // ਵੇਰਵਾ ਪੈਕਟ ਦੀ ਕੈਲਕੁਲੇਸ਼ਨ
+            let pkt = sum2 - sirTotalAmount;
             if (pkt < 0) pkt = 0; 
             
             document.getElementById('pkt').value = pkt; 
@@ -432,12 +426,13 @@
             document.getElementById('pktNum').innerText = pkt;
             document.getElementById('pktResultAns').innerText = pktDiv;
 
-            let vattakTotalSum = pkt + sirTotal;
+            // ਵੱਟਕ ਦਾ ਜੋੜ
+            let vattakTotalSum = pkt + sirTotalAmount;
             document.getElementById('vattakPkt').innerText = pkt;
-            document.getElementById('vattakSir').innerText = sirTotal;
+            document.getElementById('vattakSir').innerText = sirTotalAmount;
             document.getElementById('vattakTotal').innerText = vattakTotalSum;
 
-            if ((pkt > 0 || sirTotal > 0) && (vattakTotalSum !== sum2)) {
+            if ((pkt > 0 || sirTotalAmount > 0) && (vattakTotalSum !== sum2)) {
                 document.getElementById('totalError').style.display = 'block';
             } else {
                 document.getElementById('totalError').style.display = 'none';
